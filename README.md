@@ -1,59 +1,53 @@
-# Contents
-The current folder contains the following files:
-- ``loc-brightkite_totalCheckins.txt.zip``: Brightkite time and location information of check-ins (<https://snap.stanford.edu/data/loc-Brightkite.html>). Each line contains **[user] [chek-in-time] [latitude] [longitude] [location id]**
-- ``scheduling_algorithms.py``: Implementation of offline, online and learning augmented algorithms for the problem of energy minimization via speed scaling.
-- ``scheduling_functions.py``: A collection of functions used as subroutines by the scheduling algorithms in ``scheduling_algorithms.py``
-- ``Fast_Introduction.ipynb`` A jupyter notebook which presents a fast introduction on how to create and run experiments.
-- ``Artificial_Data_alltogether.ipynb``: A jupyter notebook  which reproduces the results of the Artificial datasets in section 4 of the paper.
-- ``Real_Data_alltogether.ipynb``: A jupyter notebook  which reproduces the results of the Real dataset in section 4 of the paper (the data preprocessing is described in the beginning of this notebook).
-- ``Alpha_parameter_experiments.ipynb``: A jupyter notebook  which reproduces the results of the Real dataset in Appendix I of the paper (the data preprocessing is described in the beginning of this notebook).
-- ``final_real_plot.svg``: Figure 2 of the paper (The plot produced by ``Real_Data_alltogether.ipynb``)
-- ``LAS_artificial_data_table.png``: Table 1 of the paper (The results produced by ``Artificial_Data_alltogether.ipynb``)
-- ``Experiments_with_different_alphas.png``: Table 2 of the paper (The results produced by ``Alpha_parameter_experiments.ipynb``)
- 
+# Learning-augmented energy minimization (M1 research project)
 
+M1 research project (TER) at Université Paris-Saclay, 2026. We studied how machine-learned predictions of future workload can cut the energy a processor spends on scheduling, and what happens when those predictions are wrong.
 
+The code starts from the reference implementation of LAS (Learning-Augmented Scheduling) from *Learning Augmented Energy Minimization via Speed Scaling* (Bamas, Maggiori, Rohwedder, Svensson, NeurIPS 2020), published at [andreasr27/LAS](https://github.com/andreasr27/LAS). The original algorithms and notebooks are theirs; see the license and history.
 
-# Prerequisites
+## What we added
 
-#### Dependencies
+- Dynamic trust filter: `apply_dynamic_confidence` blends the predicted workload with a safe fallback. A trust level drops when recent predictions miss reality by more than a tolerance and slowly regains when they are accurate again (parameters: `window`, `drop`, `regain`, `min_trust`, `tolerance_ratio`). LAS then runs on the filtered prediction.
+- 30-day evaluation on real data: `run_brightkite_30days_stats.py` compares plain LAS with LAS plus the trust filter on the Brightkite check-in dataset, against the offline optimum, Average Rate and Optimal Online baselines. It reports means, standard deviations and a paired Wilcoxon test.
+- Hyperparameter search: `run_hyperparameter_grid.py` tests combinations of `drop`, `regain` and `window` on an adversarial scenario.
+- Noise robustness: the introduction notebook now runs 30 trials per noise level and plots the competitive ratio with error bars.
 
-- Conda version 4.7.11
-- Python version  3.7.4
+## Results
 
-#### Install Requirements
-To create a conda environment for the project please run the following commands:
+![Crash tests](Crash_Tests_Results_Corrected.svg)
 
-```
-conda create -n LAS python==3.7.4
-conda activate LAS
-```
+Results on the real dataset over 15 days:
 
-In order to install the rest of the requirements, please run:
+![Real data, 15 days](final_real_plot_15_jours.svg)
 
-```
+## Repository layout
+
+| File | Content |
+| --- | --- |
+| `scheduling_algorithms.py` | LAS, Optimal Online, Average Rate, BKP and offline optimum (original code) |
+| `scheduling_functions.py` | Energy computation and helpers (original code) |
+| `Fast_Introduction.ipynb` | Walkthrough of the algorithms, plus our noise experiments |
+| `Real_Data_alltogether.ipynb` | Brightkite experiments, including the trust filter |
+| `Artificial_Data_alltogether.ipynb`, `Alpha_parameter_experiments.ipynb` | Experiments from the original paper |
+| `run_brightkite_30days_stats.py` | 30-day evaluation with statistical tests |
+| `run_hyperparameter_grid.py` | Grid search over the trust filter parameters |
+
+## How to run
+
+```bash
 pip install -r requirements.txt
 ```
 
-Please unzip the dataset before runnign the notebooks:
+Download `loc-brightkite_totalCheckins.txt` from [SNAP](https://snap.stanford.edu/data/loc-Brightkite.html) and place it at the repository root (it is not committed because of its size). Then:
 
+```bash
+python run_brightkite_30days_stats.py > results_30days.txt
+python run_hyperparameter_grid.py > results_hyperparam.txt
 ```
-unzip loc-brightkite_totalCheckins.txt.zip
-```
 
+The real-data notebook can take more than an hour.
 
+## Authors
 
-# Results
-Running all cells of the``Artificial_Data_alltogether.ipynb`` notebook reproduces the results of Table 1 in the paper.
+Taha Abdelkrim Douik and Amine Menadi (M1, Université Paris-Saclay). Original LAS code by the paper's authors.
 
-![LAS table](LAS_artificial_data_table.png)
-
-Running all cells of the ``Real_Data_alltogether.ipynb`` notebook (it may take a while) stores the results in the file ``Real_Dataset_Results.db`` and (re)creates Figure 2 in the paper as ``final_real_plot.svg``.
-
-<img src="./final_real_plot.svg">
-
-Running all cells of the``Alpha_parameter_experiments.ipynb`` notebook reproduces the results of Table 2 (Appendix I) in the paper.
-
-![Table 2](Experiments_with_different_alphas.png)
-
-
+Stack: Python, NumPy, Matplotlib, Jupyter.

@@ -4,7 +4,7 @@ Teste un sous-ensemble de (drop, regain, window) sur scenario adversarial.
 Plus rapide que le test 30 jours (~10-15 minutes).
 
 Usage:
-    python scripts/run_hyperparameter_grid.py > results_hyperparam.txt
+    python run_hyperparameter_grid.py > results_hyperparam.txt
 """
 import copy
 import itertools

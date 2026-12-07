@@ -8,3 +8,6 @@ Real_Dataset_Results
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+
+# Local tool folders
+.claude/

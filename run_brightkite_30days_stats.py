@@ -4,7 +4,7 @@ Sortie : moyennes, ecarts-types, test de Wilcoxon paire LAS vs Moteur.
 A executer depuis le dossier racine du projet (LAS-TER-project/).
 
 Usage:
-    python scripts/run_brightkite_30days_stats.py > results_30days.txt
+    python run_brightkite_30days_stats.py > results_30days.txt
 """
 import copy
 import json
